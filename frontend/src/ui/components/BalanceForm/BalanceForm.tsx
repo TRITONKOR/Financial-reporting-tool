@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ReportAPI } from "../../../api/report/report";
 import { balanceRows } from "../../data/tablesText";
 import "./balanceForm.css";
+import { BalanceRatios } from "./BalancRatios/BalanceRatios";
 
 const api = new ReportAPI();
 
@@ -10,7 +11,7 @@ const formulas: Record<number, number[]> = {
         1001, 1002, 1005, 1010, 1011, 1012, 1015, 1020, 1030, 1035, 1040, 1045,
         1090,
     ],
-    1195: [1110, 1110, 1125, 1130, 1135, 1136, 1155, 1160, 1165, 1170, 1190],
+    1195: [1110, 1125, 1130, 1135, 1136, 1155, 1160, 1165, 1170, 1190],
     1495: [1400, 1405, 1410, 1415, 1420, 1425, 1430],
     1595: [1500, 1510, 1515, 1520, 1525],
     1695: [1600, 1610, 1615, 1620, 1621, 1625, 1630, 1660, 1665, 1690],
@@ -38,6 +39,29 @@ export const BalanceForm: React.FC = () => {
         }));
     };
 
+    const formulaCodes = useMemo(() => Object.values(formulas).flat(), []);
+
+    useEffect(() => {
+        setValues((prev) => {
+            const updated = { ...prev };
+
+            for (const [code, deps] of Object.entries(formulas)) {
+                const numCode = Number(code);
+                updated[numCode] = {
+                    start: deps.reduce((s, c) => s + (prev[c]?.start || 0), 0),
+                    end: deps.reduce((s, c) => s + (prev[c]?.end || 0), 0),
+                };
+            }
+
+            return updated;
+        });
+    }, [
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        formulaCodes.map((c) => values[c]?.start).join(","),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        formulaCodes.map((c) => values[c]?.end).join(","),
+    ]);
+
     const handleSubmit = async () => {
         try {
             setLoading(true);
@@ -54,22 +78,15 @@ export const BalanceForm: React.FC = () => {
                 return;
             }
 
-            const values = balanceRows.map((row) => {
-                const startInput = document.querySelector<HTMLInputElement>(
-                    `input[name="balance-${row.code}-start"]`,
-                );
-                const endInput = document.querySelector<HTMLInputElement>(
-                    `input[name="balance-${row.code}-end"]`,
-                );
+            const rows = balanceRows
+                .filter((row) => !row.type && row.code != null)
+                .map((row) => ({
+                    code: row.code!,
+                    startValue: values[row.code!]?.start || 0,
+                    endValue: values[row.code!]?.end || 0,
+                }));
 
-                return {
-                    code: row.code,
-                    startValue: Number(startInput?.value || 0),
-                    endValue: Number(endInput?.value || 0),
-                };
-            });
-
-            const result = await api.addValues("balance", report.id, values);
+            const result = await api.addValues("balance", report.id, rows);
 
             if ("error" in result) {
                 setMessage(result.error);
@@ -161,6 +178,8 @@ export const BalanceForm: React.FC = () => {
             </button>
 
             {message && <p className="status-message">{message}</p>}
+
+            <BalanceRatios values={values} />
         </div>
     );
 };

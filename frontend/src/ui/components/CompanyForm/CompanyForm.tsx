@@ -17,6 +17,15 @@ export const CompanyForm: React.FC = () => {
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
+    const sk = parseFloat(formData.maxCredit) || 0;
+    const s = parseFloat(formData.requestedCredit) || 0;
+    const k = parseFloat(formData.ownFunds) || 0;
+    const m = parseFloat(formData.liquidAssets) || 0;
+
+    const K8 = s !== 0 ? (sk / s).toFixed(4) : "—";
+    const K10 = s !== 0 ? (k / s).toFixed(4) : "—";
+    const K11 = s !== 0 ? (m / s).toFixed(4) : "—";
+
     return (
         <div className="form-box">
             <h2>Додаткова інформація про підприємство</h2>
@@ -87,6 +96,30 @@ export const CompanyForm: React.FC = () => {
             </div>
 
             <button>{loading ? "Збереження..." : "Зберегти"}</button>
+
+            <div className="ratios">
+                <h3>Коефіцієнти</h3>
+
+                <div>
+                    <p>
+                        K7 Коефіцієнт діяльності минулих років:{" "}
+                        {formData.profitLossGrade}{" "}
+                    </p>
+                    <p>K8 Коефіцієнт загальної ліквідності: {K8} </p>
+                    <p>
+                        K9 Критерій термін існування підприємства:{" "}
+                        {formData.yearsExistence}{" "}
+                    </p>
+                    <p>
+                        K10 Коефіцієнт питомої ваги коштів підприємства у
+                        вартості кредитного проекту: {K10}
+                    </p>
+                    <p>
+                        K11 Коефіцієнт наявності власного ліквідного майна:{" "}
+                        {K11}{" "}
+                    </p>
+                </div>
+            </div>
         </div>
     );
 };

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ReportAPI } from "../../../api/report/report";
 import { financeRows } from "../../data/tablesText";
 import "./financeForm.css";
+import { FinanceRatios } from "./FinanceRatios/FinanceRatios";
 
 const api = new ReportAPI();
 
@@ -155,6 +156,7 @@ export const FinanceForm: React.FC = () => {
             </button>
 
             {message && <p className="status-message">{message}</p>}
+            <FinanceRatios values={values} />
         </div>
     );
 };
