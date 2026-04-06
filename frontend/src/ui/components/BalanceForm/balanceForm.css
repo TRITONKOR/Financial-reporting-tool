@@ -1,0 +1,58 @@
+.balance-container {
+  max-width: 720px;
+  padding: 35px;
+  margin: 20px auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 8%),
+    0 2px 8px rgb(0 0 0 / 6%);
+}
+
+.form-group:last-child {
+  border-bottom: none;
+}
+
+.form-group label {
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+
+}
+
+.form-group input:hover {
+  border-color: #b5b5b5;
+}
+
+.form-group input:focus {
+  border-color: #3b82f6;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 15%);
+}
+
+button {
+  display: block;
+  padding: 11px 28px;
+  margin: 35px auto 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  background: #3b82f6;
+  border: none;
+  border-radius: 7px;
+  transition: all 0.2s;
+}
+
+button:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
