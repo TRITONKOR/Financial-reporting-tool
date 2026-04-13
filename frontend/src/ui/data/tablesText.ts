@@ -253,6 +253,18 @@ export const balanceRows: {
     { code: 1900, name: "Баланс (Пасив)", section: "Пасив" },
 ];
 
+export const companyRows: {
+    code?: number;
+    name: string;
+}[] = [
+    { code: 3000, name: "Кількість років (термін існування)" },
+    { code: 3001, name: "Градація аналізу прибутків та збитків (0–5)" },
+    { code: 3002, name: "Найбільша сума отриманого і повернутого кредиту" },
+    { code: 3003, name: "Сума запитуваного кредиту" },
+    { code: 3004, name: "Кількість власних коштів в інвестицію" },
+    { code: 3005, name: "Вартість власного ліквідного майна" },
+];
+
 export const financeRows: {
     code?: number;
     name: string;

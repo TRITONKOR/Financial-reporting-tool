@@ -3,6 +3,7 @@ import { BalanceForm } from "../components/BalanceForm/BalanceForm";
 import { CompanyForm } from "../components/CompanyForm/CompanyForm";
 
 import { BalanceReportsList } from "../components/BalanceReportsList/BalanceReportsList";
+import { CompanyReportsList } from "../components/CompanyReportsList/CompanyReportsList";
 import { FinanceForm } from "../components/FinanceForm/FinanceForm";
 import { FinanceReportsList } from "../components/FinanceReportsList/FinanceReportsList";
 import "./mainPage.css";
@@ -48,6 +49,7 @@ export const MainPage: React.FC = () => {
             <div className="list-wrapper">
                 {activeTab === "balance" && <BalanceReportsList />}
                 {activeTab === "finance" && <FinanceReportsList />}
+                {activeTab === "company" && <CompanyReportsList />}
             </div>
         </div>
     );

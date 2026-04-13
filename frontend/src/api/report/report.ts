@@ -21,7 +21,7 @@ export class ReportAPI {
     }
 
     async getReports(
-        type: "balance" | "finance",
+        type: "balance" | "finance" | "company",
     ): Promise<CreateReportResponse[] | ErrorResponse> {
         const res = await this.client.get<
             CreateReportResponse[] | ErrorResponse
@@ -46,7 +46,7 @@ export class ReportAPI {
             value?: number;
         },
     >(
-        type: "balance" | "finance",
+        type: "balance" | "finance" | "company",
         reportId: number,
         values: AddReportValuesRequest<T>["values"],
     ): Promise<AddReportValuesResponse | ErrorResponse> {
@@ -57,22 +57,20 @@ export class ReportAPI {
     }
 
     async getReportValues(
-        type: "balance" | "finance",
+        type: "balance" | "finance" | "company",
         reportId: number,
     ): Promise<
-        | GetReportValuesResponse<{
-              code: number;
-              startValue: number;
-              endValue: number;
-          }>
+        | GetReportValuesResponse<
+              | { code: number; startValue: number; endValue: number }
+              | { code: number; value: number }
+          >
         | ErrorResponse
     > {
         const res = await this.client.get<
-            | GetReportValuesResponse<{
-                  code: number;
-                  startValue: number;
-                  endValue: number;
-              }>
+            | GetReportValuesResponse<
+                  | { code: number; startValue: number; endValue: number }
+                  | { code: number; value: number }
+              >
             | ErrorResponse
         >(`/reports/${type}/${reportId}/values`);
         return res.data;

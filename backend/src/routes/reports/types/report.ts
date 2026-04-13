@@ -1,14 +1,14 @@
 export interface CreateReportRequest {
     reportDate: string;
     companyName: string;
-    type: "balance" | "finance";
+    type: "balance" | "finance" | "company";
 }
 
 export interface CreateReportResponse {
     id: number;
     reportDate: string;
     companyName: string;
-    type: "balance" | "finance";
+    type: "balance" | "finance" | "company";
 }
 
 export interface AddReportValuesRequest<T> {

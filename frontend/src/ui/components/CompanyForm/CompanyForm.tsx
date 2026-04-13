@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { ReportAPI } from "../../../api/report/report";
 import "./companyForm.css";
+
+const api = new ReportAPI();
 
 export const CompanyForm: React.FC = () => {
     const [loading, setLoading] = useState(false);
@@ -15,6 +18,52 @@ export const CompanyForm: React.FC = () => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleSave = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+
+        try {
+            const report = await api.createReport({
+                reportDate: new Date().toISOString().split("T")[0],
+                companyName: "ТОВ Приклад",
+                type: "company",
+            });
+
+            if ("error" in report) {
+                alert(report.error);
+                return;
+            }
+
+            const rows = [
+                { code: 3000, value: parseFloat(formData.yearsExistence) || 0 },
+                {
+                    code: 3001,
+                    value: parseFloat(formData.profitLossGrade) || 0,
+                },
+                { code: 3002, value: parseFloat(formData.maxCredit) || 0 },
+                {
+                    code: 3003,
+                    value: parseFloat(formData.requestedCredit) || 0,
+                },
+                { code: 3004, value: parseFloat(formData.ownFunds) || 0 },
+                { code: 3005, value: parseFloat(formData.liquidAssets) || 0 },
+            ];
+
+            const result = await api.addValues("company", report.id, rows);
+
+            if ("error" in result) {
+                alert("Помилка при збереженні значень: " + result.error);
+            } else {
+                alert("Звіт успішно збережено!");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Сталася непередбачувана помилка");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const sk = parseFloat(formData.maxCredit) || 0;
@@ -95,7 +144,9 @@ export const CompanyForm: React.FC = () => {
                 </div>
             </div>
 
-            <button>{loading ? "Збереження..." : "Зберегти"}</button>
+            <button onClick={handleSave} disabled={loading}>
+                {loading ? "Збереження..." : "Зберегти"}
+            </button>
 
             <div className="ratios">
                 <h3>Коефіцієнти</h3>
