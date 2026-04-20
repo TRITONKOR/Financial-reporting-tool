@@ -170,6 +170,10 @@ export const CombinedReportsAnalysis: React.FC = () => {
     const K10 = requestedCredit === 0 ? "—" : (ownFunds / requestedCredit).toFixed(4);
     const K11 =
         requestedCredit === 0 ? "—" : (liquidAssets / requestedCredit).toFixed(4);
+    const hasAllReportsSelected =
+        Boolean(selectedBalanceId) &&
+        Boolean(selectedFinanceId) &&
+        Boolean(selectedCompanyId);
 
     return (
         <div className="combined-analysis">
@@ -225,11 +229,11 @@ export const CombinedReportsAnalysis: React.FC = () => {
             {loading && <p>Завантаження...</p>}
             {error && <p className="analysis-error">{error}</p>}
 
-            {!loading && !error && (!selectedBalanceId || !selectedFinanceId || !selectedCompanyId) && (
+            {!loading && !error && !hasAllReportsSelected && (
                 <p>Оберіть всі 3 форми для виконання розрахунків.</p>
             )}
 
-            {!loading && !error && selectedBalanceId && selectedFinanceId && selectedCompanyId && (
+            {!loading && !error && hasAllReportsSelected && (
                 <div className="analysis-results">
                     <h3>Коефіцієнти</h3>
                     <p>
