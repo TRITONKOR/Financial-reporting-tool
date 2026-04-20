@@ -6,11 +6,12 @@ import { BalanceReportsList } from "../components/BalanceReportsList/BalanceRepo
 import { CompanyReportsList } from "../components/CompanyReportsList/CompanyReportsList";
 import { FinanceForm } from "../components/FinanceForm/FinanceForm";
 import { FinanceReportsList } from "../components/FinanceReportsList/FinanceReportsList";
+import { CombinedReportsAnalysis } from "../components/CombinedReportsAnalysis/CombinedReportsAnalysis";
 import "./mainPage.css";
 
 export const MainPage: React.FC = () => {
     const [activeTab, setActiveTab] = useState<
-        "balance" | "finance" | "company"
+        "balance" | "finance" | "company" | "analysis"
     >("balance");
 
     return (
@@ -38,12 +39,20 @@ export const MainPage: React.FC = () => {
                 >
                     Підприємство
                 </button>
+
+                <button
+                    className={activeTab === "analysis" ? "active" : ""}
+                    onClick={() => setActiveTab("analysis")}
+                >
+                    Розрахунки
+                </button>
             </div>
 
             <div className="form-wrapper">
                 {activeTab === "balance" && <BalanceForm />}
                 {activeTab === "finance" && <FinanceForm />}
                 {activeTab === "company" && <CompanyForm />}
+                {activeTab === "analysis" && <CombinedReportsAnalysis />}
             </div>
 
             <div className="list-wrapper">
