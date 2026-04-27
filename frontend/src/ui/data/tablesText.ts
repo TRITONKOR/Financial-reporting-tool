@@ -1,3 +1,17 @@
+interface ScaleRow {
+    id: string;
+    levelName: string;
+    range: string;
+}
+
+export const ASSESSMENT_SCALE: ScaleRow[] = [
+    { id: "very-high", levelName: "Дуже високий рівень", range: "(0.8; 1.0]" },
+    { id: "high", levelName: "Високий рівень", range: "(0.6; 0.8]" },
+    { id: "medium", levelName: "Середній рівень", range: "(0.4; 0.6]" },
+    { id: "low", levelName: "Низький рівень", range: "(0.2; 0.4]" },
+    { id: "very-low", levelName: "Дуже низький рівень", range: "[0; 0.2]" },
+];
+
 // balanceRows.ts
 export const balanceRows: {
     code?: number;

@@ -48,66 +48,95 @@ export const FinanceReportsList: React.FC = () => {
 
             const values = res.values;
 
-            const merged = values.map((v) => {
-                const row = financeRows.find((r) => r.code === v.code);
-                return {
-                    code: v.code,
-                    name: row?.name ?? "—",
-                    startValue: v.startValue,
-                    endValue: v.endValue,
-                    //type: row?.type ?? true, ////////TODO
-                };
-            });
+            if (values.length === 0) {
+                alert(
+                    "Для цього фінансового звіту ще немає збережених значень.",
+                );
+                return;
+            }
+
+            const valuesByCode = new Map(
+                values.map((v) => [
+                    v.code,
+                    { startValue: v.startValue, endValue: v.endValue },
+                ]),
+            );
+
+            const merged = financeRows
+                .filter((row) => row.code != null && !row.type)
+                .map((row) => {
+                    const value = valuesByCode.get(row.code!);
+
+                    return {
+                        code: row.code!,
+                        name: row.name,
+                        startValue: value?.startValue ?? 0,
+                        endValue: value?.endValue ?? 0,
+                    };
+                })
+                .filter((row) => row.startValue !== 0 || row.endValue !== 0);
+
+            if (merged.length === 0) {
+                alert("У звіті немає заповнених рядків для друку.");
+                return;
+            }
+
+            const reportMeta = reports.find((r) => r.id === reportId);
+
+            const html = `
+            <html>
+                <head>
+                    <title>Фінансовий звіт #${reportId}</title>
+                    <style>
+                        body { font-family: sans-serif; padding: 20px; }
+                        h2 { margin-bottom: 8px; }
+                        .meta { margin-bottom: 16px; color: #444; }
+                        table { border-collapse: collapse; width: 100%; }
+                        th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+                        th { background: #f0f0f0; }
+                    </style>
+                </head>
+                <body>
+                    <h2>Фінансовий звіт #${reportId}</h2>
+                    <div class="meta">Дата: ${reportMeta?.reportDate ?? "—"} | Компанія: ${reportMeta?.companyName ?? "—"}</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Код</th>
+                                <th>Назва</th>
+                                <th>Початкове значення</th>
+                                <th>Кінцеве значення</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${merged
+                                .map(
+                                    (m) => `
+                                <tr>
+                                    <td>${m.code}</td>
+                                    <td>${m.name}</td>
+                                    <td>${m.startValue}</td>
+                                    <td>${m.endValue}</td>
+                                </tr>
+                            `,
+                                )
+                                .join("")}
+                        </tbody>
+                    </table>
+                </body>
+            </html>
+        `;
 
             const printWindow = window.open("", "_blank");
             if (!printWindow) return;
 
-            const html = `
-      <html>
-        <head>
-          <title>Балансовий звіт #${reportId}</title>
-          <style>
-            body { font-family: sans-serif; padding: 20px; }
-            h2 { margin-bottom: 16px; }
-            table { border-collapse: collapse; width: 100%; }
-            th, td { border: 1px solid #333; padding: 8px; text-align: left; }
-            th { background: #f0f0f0; }
-            .highlight { background: #ffeeba; } /* виділення для type=false */
-          </style>
-        </head>
-        <body>
-          <h2>Балансовий звіт #${reportId}</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Код</th>
-                <th>Назва</th>
-                <th>Початкове значення</th>
-                <th>Кінцеве значення</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${merged
-                  .map(
-                      (m) => `
-                <tr>
-                  <td>${m.code}</td>
-                  <td>${m.name}</td>
-                  <td>${m.startValue}</td>
-                  <td>${m.endValue}</td>
-                </tr>
-              `,
-                  )
-                  .join("")}
-            </tbody>
-          </table>
-        </body>
-      </html>
-    `;
-
             printWindow.document.write(html);
             printWindow.document.close();
-            printWindow.print();
+
+            printWindow.onload = () => {
+                printWindow.focus();
+                printWindow.print();
+            };
         } catch {
             alert("Не вдалося отримати дані для друку");
         }

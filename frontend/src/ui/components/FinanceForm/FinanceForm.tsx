@@ -49,20 +49,22 @@ export const FinanceForm: React.FC = () => {
                 return;
             }
 
-            const values = financeRows.map((row) => {
-                const startInput = document.querySelector<HTMLInputElement>(
-                    `input[name="finance-${row.code}-start"]`,
-                );
-                const endInput = document.querySelector<HTMLInputElement>(
-                    `input[name="finance-${row.code}-end"]`,
-                );
+            const values = financeRows
+                .filter((row) => row.code != null)
+                .map((row) => {
+                    const startInput = document.querySelector<HTMLInputElement>(
+                        `input[name="finance-${row.code}-start"]`,
+                    );
+                    const endInput = document.querySelector<HTMLInputElement>(
+                        `input[name="finance-${row.code}-end"]`,
+                    );
 
-                return {
-                    code: row.code,
-                    startValue: Number(startInput?.value || 0),
-                    endValue: Number(endInput?.value || 0),
-                };
-            });
+                    return {
+                        code: row.code,
+                        startValue: Number(startInput?.value || 0),
+                        endValue: Number(endInput?.value || 0),
+                    };
+                });
 
             const result = await api.addValues("finance", report.id, values);
 

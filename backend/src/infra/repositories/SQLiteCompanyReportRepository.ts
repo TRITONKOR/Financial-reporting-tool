@@ -15,10 +15,6 @@ const db = new Database(dbPath);
 
 db.exec(
     `
-DROP TABLE IF EXISTS company_values;
-DROP TABLE IF EXISTS company_rows;
-DROP TABLE IF EXISTS company_reports;
-
 CREATE TABLE IF NOT EXISTS company_reports (
     id INTEGER PRIMARY KEY,
     reportDate TEXT NOT NULL,
